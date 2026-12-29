@@ -1,0 +1,33 @@
+name: deploy-local
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency: deploy-local
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    env:
+      APP: hn-app-py
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Verificar Minikube
+        run: minikube status
+
+      - name: Build
+        run: docker build -t $APP:$TAG .
+
+      - name: Cargar imagen en Minikube
+        run: minikube image load $APP:$TAG
+
+      - name: Desplegar
+        run: |
+          kubectl config use-context minikube
+          kubectl create deployment $APP --image=$APP:$TAG --port=8080 --dry-run=client -o yaml | kubectl apply -f -
+          kubectl get service $APP || kubectl expose deployment $APP --type=NodePort --port=8080
+          kubectl rollout status deployment/$APP --timeout=120s
