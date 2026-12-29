@@ -68,7 +68,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send_bytes(200, "text/html; charset=utf-8", page.encode("utf-8"))
             return
 
-        self._send_bytes(404, "text/plain; charset=utf-8", b"No encontrado1\n")
+        self._send_bytes(404, "text/plain; charset=utf-8", b"No encontrado12\n")
 
     def log_message(self, format: str, *args) -> None:
         print(f"{self.address_string()} - {format % args}", flush=True)
